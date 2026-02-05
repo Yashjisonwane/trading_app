@@ -3,57 +3,56 @@ import {
     View,
     Text,
     StyleSheet,
-    SafeAreaView,
     TouchableOpacity,
-    FlatList
+    FlatList,
+    StatusBar
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '../constants/Colors';
 import Card from '../components/Card';
-import { CheckCircle2, Clock, ArrowRight } from 'lucide-react-native';
+import { CheckCircle2, Clock, ArrowRight, History, BarChart2 } from 'lucide-react-native';
 
 const TRADES = [
-    { id: '1', name: 'RELIANCE', type: 'BUY', qty: '10', price: '2,950.40', status: 'Completed', time: '10:15 AM', isCompleted: true },
-    { id: '2', name: 'NIFTY 21800 CE', type: 'SELL', qty: '50', price: '145.20', status: 'Pending', time: '12:30 PM', isCompleted: false },
-    { id: '3', name: 'INFY', type: 'BUY', qty: '20', price: '1,675.00', status: 'Completed', time: '09:45 AM', isCompleted: true },
-    { id: '4', name: 'TATA MOTORS', type: 'SELL', qty: '100', price: '942.15', status: 'Completed', time: '11:20 AM', isCompleted: true },
+    { id: '1', name: 'RELIANCE', type: 'BUY', qty: '10', price: '2,950.40', status: 'Completed', time: '10:15 AM Today', isCompleted: true },
+    { id: '2', name: 'NIFTY 21800 CE', type: 'SELL', qty: '50', price: '145.20', status: 'Pending', time: '12:30 PM Today', isCompleted: false },
+    { id: '3', name: 'INFY', type: 'BUY', qty: '20', price: '1,675.00', status: 'Completed', time: '09:45 AM Today', isCompleted: true },
+    { id: '4', name: 'TATA MOTORS', type: 'SELL', qty: '100', price: '942.15', status: 'Completed', time: '11:20 AM Today', isCompleted: true },
+    { id: '5', name: 'WIPRO', type: 'BUY', qty: '200', price: '482.50', status: 'Completed', time: 'Yesterday', isCompleted: true },
 ];
 
 const TradesScreen = () => {
     const [activeTab, setActiveTab] = useState('All');
 
     const renderTradeItem = ({ item }) => (
-        <Card style={styles.tradeCard} padding={12}>
-            <View style={styles.tradeRow}>
-                <View style={styles.leftContent}>
-                    <View style={[styles.typeBadge, { backgroundColor: item.type === 'BUY' ? 'rgba(40, 167, 69, 0.1)' : 'rgba(220, 53, 69, 0.1)' }]}>
-                        <Text style={[styles.typeText, { color: item.type === 'BUY' ? Colors.success : Colors.danger }]}>
-                            {item.type}
-                        </Text>
-                    </View>
-                    <View style={styles.nameContainer}>
+        <Card style={styles.tradeCard} padding={16}>
+            <View style={styles.tradeHeader}>
+                <View style={styles.tradeNameRow}>
+                    <View style={[styles.typeMarker, { backgroundColor: item.type === 'BUY' ? Colors.success : Colors.danger }]} />
+                    <View>
                         <Text style={styles.assetName}>{item.name}</Text>
-                        <Text style={styles.tradeTime}>{item.time}</Text>
+                        <Text style={styles.tradeMeta}>{item.type} • {item.qty} Qty</Text>
                     </View>
                 </View>
-                <View style={styles.rightContent}>
+                <View style={styles.priceCol}>
                     <Text style={styles.tradePrice}>₹{item.price}</Text>
-                    <Text style={styles.tradeQty}>{item.qty} Shares</Text>
+                    <Text style={styles.tradeTime}>{item.time}</Text>
                 </View>
             </View>
 
-            <View style={styles.statusFooter}>
-                <View style={styles.statusRow}>
+            <View style={styles.tradeFooter}>
+                <View style={[styles.statusTag, { backgroundColor: item.isCompleted ? 'rgba(16, 185, 129, 0.08)' : 'rgba(245, 158, 11, 0.08)' }]}>
                     {item.isCompleted ? (
-                        <CheckCircle2 size={14} color={Colors.success} />
+                        <CheckCircle2 size={12} color={Colors.success} strokeWidth={3} />
                     ) : (
-                        <Clock size={14} color="#F59E0B" />
+                        <Clock size={12} color="#D97706" strokeWidth={3} />
                     )}
-                    <Text style={[styles.statusText, { color: item.isCompleted ? Colors.success : '#F59E0B' }]}>
-                        {item.status}
+                    <Text style={[styles.statusLabel, { color: item.isCompleted ? Colors.success : '#D97706' }]}>
+                        {item.status.toUpperCase()}
                     </Text>
                 </View>
-                <TouchableOpacity style={styles.detailsBtn}>
-                    <Text style={styles.detailsText}>Details</Text>
+
+                <TouchableOpacity style={styles.viewDetails}>
+                    <Text style={styles.viewText}>Order Details</Text>
                     <ArrowRight size={14} color={Colors.primary} />
                 </TouchableOpacity>
             </View>
@@ -62,22 +61,35 @@ const TradesScreen = () => {
 
     return (
         <SafeAreaView style={styles.container}>
+            <StatusBar barStyle="dark-content" />
             <View style={styles.header}>
-                <Text style={styles.headerTitle}>Trades</Text>
+                <View style={styles.headerTitleRow}>
+                    <BarChart2 size={24} color={Colors.primary} />
+                    <Text style={styles.headerTitle}>Order Book</Text>
+                </View>
+                <TouchableOpacity style={styles.historyBtn}>
+                    <History size={18} color={Colors.textSecondary} />
+                </TouchableOpacity>
             </View>
 
-            <View style={styles.tabContainer}>
-                {['All', 'Active', 'Completed'].map((tab) => (
-                    <TouchableOpacity
-                        key={tab}
-                        style={[styles.tab, activeTab === tab && styles.activeTab]}
-                        onPress={() => setActiveTab(tab)}
-                    >
-                        <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>
-                            {tab}
-                        </Text>
-                    </TouchableOpacity>
-                ))}
+            <View style={styles.tabWrapper}>
+                <View style={styles.tabContainer}>
+                    {['All', 'Active', 'Completed'].map((tab) => {
+                        const isActive = activeTab === tab;
+                        return (
+                            <TouchableOpacity
+                                key={tab}
+                                style={[styles.tab, isActive && styles.activeTab]}
+                                onPress={() => setActiveTab(tab)}
+                                activeOpacity={0.8}
+                            >
+                                <Text style={[styles.tabText, isActive && styles.activeTabText]}>
+                                    {tab}
+                                </Text>
+                            </TouchableOpacity>
+                        );
+                    })}
+                </View>
             </View>
 
             <FlatList
@@ -85,7 +97,8 @@ const TradesScreen = () => {
                 renderItem={renderTradeItem}
                 keyExtractor={item => item.id}
                 contentContainerStyle={styles.listContent}
-                ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+                ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
+                showsVerticalScrollIndicator={false}
             />
         </SafeAreaView>
     );
@@ -97,117 +110,141 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.background,
     },
     header: {
-        paddingHorizontal: 20,
-        paddingVertical: 16,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: 24,
+        paddingVertical: 20,
+    },
+    headerTitleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
     },
     headerTitle: {
         fontSize: 24,
-        fontWeight: '800',
+        fontWeight: '900',
         color: Colors.text,
+        marginLeft: 10,
+    },
+    historyBtn: {
+        width: 44,
+        height: 44,
+        borderRadius: 14,
+        backgroundColor: 'white',
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#E2E8F0',
+    },
+    tabWrapper: {
+        paddingHorizontal: 24,
+        marginBottom: 20,
     },
     tabContainer: {
         flexDirection: 'row',
-        paddingHorizontal: 20,
-        marginBottom: 20,
+        backgroundColor: '#E2E8F0',
+        padding: 4,
+        borderRadius: 16,
     },
     tab: {
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderRadius: 20,
-        marginRight: 12,
-        backgroundColor: 'white',
-        borderWidth: 1,
-        borderColor: Colors.border,
+        flex: 1,
+        paddingVertical: 10,
+        alignItems: 'center',
+        borderRadius: 12,
     },
     activeTab: {
-        backgroundColor: Colors.primary,
-        borderColor: Colors.primary,
+        backgroundColor: 'white',
+        elevation: 2,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
     },
     tabText: {
         fontSize: 14,
-        color: Colors.textSecondary,
         fontWeight: '600',
+        color: Colors.textSecondary,
     },
     activeTabText: {
-        color: 'white',
+        color: Colors.text,
+        fontWeight: '800',
     },
     listContent: {
-        paddingHorizontal: 20,
-        paddingBottom: 30,
+        paddingHorizontal: 24,
+        paddingBottom: 40,
     },
     tradeCard: {
+        borderRadius: 20,
         borderWidth: 1,
-        borderColor: Colors.border,
+        borderColor: '#E2E8F0',
     },
-    tradeRow: {
+    tradeHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        marginBottom: 12,
+        alignItems: 'flex-start',
+        marginBottom: 16,
     },
-    leftContent: {
+    tradeNameRow: {
         flexDirection: 'row',
         alignItems: 'center',
     },
-    typeBadge: {
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 6,
+    typeMarker: {
+        width: 4,
+        height: 32,
+        borderRadius: 2,
         marginRight: 12,
     },
-    typeText: {
-        fontSize: 10,
-        fontWeight: '800',
-    },
-    nameContainer: {
-        justifyContent: 'center',
-    },
     assetName: {
-        fontSize: 15,
-        fontWeight: '700',
+        fontSize: 17,
+        fontWeight: '800',
+        color: Colors.text,
+    },
+    tradeMeta: {
+        fontSize: 12,
+        color: Colors.textSecondary,
+        marginTop: 2,
+        fontWeight: '600',
+    },
+    priceCol: {
+        alignItems: 'flex-end',
+    },
+    tradePrice: {
+        fontSize: 17,
+        fontWeight: '800',
         color: Colors.text,
     },
     tradeTime: {
-        fontSize: 12,
+        fontSize: 11,
         color: Colors.textSecondary,
         marginTop: 2,
     },
-    rightContent: {
-        alignItems: 'flex-end',
-        justifyContent: 'center',
-    },
-    tradePrice: {
-        fontSize: 15,
-        fontWeight: '700',
-        color: Colors.text,
-    },
-    tradeQty: {
-        fontSize: 12,
-        color: Colors.textSecondary,
-        marginTop: 2,
-    },
-    statusFooter: {
+    tradeFooter: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingTop: 12,
+        paddingTop: 16,
         borderTopWidth: 1,
-        borderTopColor: Colors.border,
+        borderTopColor: '#F1F5F9',
     },
-    statusRow: {
+    statusTag: {
         flexDirection: 'row',
         alignItems: 'center',
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 8,
     },
-    statusText: {
-        fontSize: 12,
-        fontWeight: '600',
+    statusLabel: {
+        fontSize: 10,
+        fontWeight: '800',
         marginLeft: 6,
+        letterSpacing: 0.5,
     },
-    detailsBtn: {
+    viewDetails: {
         flexDirection: 'row',
         alignItems: 'center',
     },
-    detailsText: {
-        fontSize: 12,
+    viewText: {
+        fontSize: 13,
         color: Colors.primary,
         fontWeight: '700',
         marginRight: 4,

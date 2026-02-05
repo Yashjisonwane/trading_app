@@ -2,7 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
-import { Home, Briefcase, BarChart2, User } from 'lucide-react-native';
+import { IndianRupee, Briefcase, BarChart2, User, FileText } from 'lucide-react-native';
 import { Colors } from '../constants/Colors';
 
 // Screens
@@ -11,6 +11,7 @@ import DashboardScreen from '../screens/DashboardScreen';
 import PortfolioScreen from '../screens/PortfolioScreen';
 import TradesScreen from '../screens/TradesScreen';
 import AccountScreen from '../screens/AccountScreen';
+import OrderDetailScreen from '../screens/OrderDetailScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -21,8 +22,8 @@ const MainTabs = () => {
             screenOptions={({ route }) => ({
                 tabBarIcon: ({ focused, color, size }) => {
                     let icon;
-                    if (route.name === 'Home') icon = <Home size={size} color={color} />;
-                    else if (route.name === 'Trades') icon = <BarChart2 size={size} color={color} />;
+                    if (route.name === 'Watchlist') icon = <IndianRupee size={size} color={color} />;
+                    else if (route.name === 'Trades') icon = <FileText size={size} color={color} />;
                     else if (route.name === 'Portfolio') icon = <Briefcase size={size} color={color} />;
                     else if (route.name === 'Account') icon = <User size={size} color={color} />;
                     return icon;
@@ -44,7 +45,7 @@ const MainTabs = () => {
                 headerShown: false,
             })}
         >
-            <Tab.Screen name="Home" component={DashboardScreen} />
+            <Tab.Screen name="Watchlist" component={DashboardScreen} />
             <Tab.Screen name="Trades" component={TradesScreen} />
             <Tab.Screen name="Portfolio" component={PortfolioScreen} />
             <Tab.Screen name="Account" component={AccountScreen} />
@@ -61,6 +62,7 @@ const AppNavigator = () => {
             >
                 <Stack.Screen name="Login" component={LoginScreen} />
                 <Stack.Screen name="Main" component={MainTabs} />
+                <Stack.Screen name="OrderDetail" component={OrderDetailScreen} />
             </Stack.Navigator>
         </NavigationContainer>
     );
